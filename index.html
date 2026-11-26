@@ -123,6 +123,20 @@ button { font-family:inherit; color:inherit; background:none; border:0; cursor:p
   .topnav em { font-size:8px }
 }
 
+/* 导航增至 10 项：901–1180px 之间也允许横向滑动，避免中窄桌面把导航挤爆。
+   不加渐隐 mask——这个区间多数情况并不溢出，避免末端无谓变淡 */
+@media (min-width:901px) and (max-width:1180px) {
+  .topbar { gap:14px }
+  .topnav {
+    flex:1; min-width:0; overflow-x:auto; overscroll-behavior-x:contain;
+    scrollbar-width:none;
+  }
+  .topnav::-webkit-scrollbar { display:none }
+  .topnav { gap:8px }
+  .topnav a, .topnav span { font-size:12px }
+  .topnav em { font-size:7px }
+}
+
 .topbar { transition:opacity .4s var(--ease), visibility .4s }
 
 /* ---------------- HOME：与系列页共用 topbar + rail，仅保留 loader ---------------- */
@@ -1010,6 +1024,198 @@ body[data-series="7"] .s7-board {
 }
 /* ===== GROOM 7.0 毛发对照 CSS 结束 ===== */
 
+/* ===== MOTION 8.0 动态影像 CSS 开始 ===== */
+/* 系列 08：与 05/06/07 同属纯内容长页。隐藏 3D 总览层，
+   #page-series 自己滚动；四张 16:9 封面 2×2 排列，点击才创建播放器 */
+
+body[data-series="8"] .series-bg,
+body[data-series="8"] .series-scrim,
+body[data-series="8"] .hud,
+body[data-series="8"] .series-meta,
+body[data-series="8"] .series-title,
+body[data-series="8"] .series-note,
+body[data-series="8"] #rail { display:none }
+
+body[data-series="8"][data-page="series"] #page-series {
+  overflow-y:auto; overflow-x:hidden; pointer-events:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+body[data-series="8"][data-page="series"] #page-series::-webkit-scrollbar { width:6px }
+body[data-series="8"][data-page="series"] #page-series::-webkit-scrollbar-thumb { background:rgba(255,255,255,.14); border-radius:3px }
+
+body[data-series="8"][data-page="series"] .topbar::before {
+  content:''; position:absolute; left:calc(-1 * var(--pad-x)); right:calc(-1 * var(--pad-x));
+  top:-46px; bottom:-26px; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,#000 0%, #000 62%, rgba(0,0,0,.84) 84%, rgba(0,0,0,0) 100%);
+}
+
+.s8-board { display:none }
+body[data-series="8"] .s8-board {
+  display:block;
+  padding:clamp(104px,13vh,150px) var(--pad-x) clamp(120px,18vh,200px);
+}
+
+/* ---------------- 开场 ---------------- */
+.s8-lead { margin-bottom:clamp(46px,7vh,86px) }
+.s8-kicker {
+  display:flex; align-items:center; gap:12px;
+  font-size:9px; letter-spacing:.28em; text-transform:uppercase;
+  color:rgba(255,255,255,.42); font-weight:500;
+}
+.s8-kicker::before { content:''; width:26px; height:1px; background:rgba(255,255,255,.4); flex:none }
+.s8-title {
+  margin-top:clamp(14px,2.2vh,22px);
+  font-family:'Poppins',sans-serif;
+  font-size:clamp(64px,11.5vw,190px); font-weight:700;
+  letter-spacing:-.055em; line-height:.92; color:#e9e9e9;
+}
+.s8-title span {
+  display:inline-block; margin-left:.16em; vertical-align:top;
+  font-size:.17em; font-weight:400; letter-spacing:.06em;
+  color:rgba(255,255,255,.30); line-height:1.6;
+}
+.s8-sub {
+  margin-top:clamp(16px,2.4vh,24px);
+  font-size:12px; letter-spacing:.18em; color:rgba(255,255,255,.46);
+}
+
+/* ---------------- 2×2 影像卡 ---------------- */
+.s8-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(38px,5.4vw,86px) clamp(24px,3.2vw,54px);
+}
+.s8-card { margin:0; min-width:0 }
+.s8-frame {
+  position:relative; display:block; width:100%; aspect-ratio:16/9;
+  overflow:hidden; background:#0d0d0d; border:0; padding:0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.10);
+  cursor:pointer; text-align:left;
+}
+.s8-frame img {
+  display:block; width:100%; height:100%; object-fit:cover;
+  opacity:.80; filter:saturate(.82);
+  transition:transform 1.5s var(--ease), opacity .55s var(--ease), filter .55s var(--ease);
+}
+.s8-frame:hover img, .s8-frame:focus-visible img { transform:scale(1.045); opacity:1; filter:none }
+.s8-frame:focus-visible { outline:1px solid #fff; outline-offset:3px }
+.s8-frame::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 62%,rgba(0,0,0,.46) 100%);
+}
+.s8-no, .s8-dur {
+  position:absolute; z-index:2; pointer-events:none;
+  font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Courier New',monospace;
+  font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.86);
+}
+.s8-no { top:14px; left:16px }
+.s8-dur { bottom:14px; right:16px }
+.s8-play {
+  position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:clamp(48px,5vw,68px); height:clamp(48px,5vw,68px); border-radius:50%;
+  display:grid; place-items:center; pointer-events:none;
+  background:rgba(0,0,0,.42); box-shadow:0 0 0 1px rgba(255,255,255,.55);
+  transition:background .4s var(--ease), transform .5s var(--ease), box-shadow .4s var(--ease);
+}
+.s8-play i {
+  display:block; width:0; height:0; margin-left:4px;
+  border-top:7px solid transparent; border-bottom:7px solid transparent;
+  border-left:11px solid #fff;
+  transition:border-left-color .4s var(--ease);
+}
+.s8-frame:hover .s8-play, .s8-frame:focus-visible .s8-play {
+  background:rgba(255,255,255,.92); box-shadow:0 0 0 1px rgba(255,255,255,.92);
+  transform:translate(-50%,-50%) scale(1.08);
+}
+.s8-frame:hover .s8-play i, .s8-frame:focus-visible .s8-play i { border-left-color:#000 }
+
+.s8-cap {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+  margin-top:16px; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12);
+}
+.s8-cap h3 {
+  font-size:clamp(17px,1.55vw,24px); font-weight:500; letter-spacing:-.01em; line-height:1.25;
+}
+.s8-cap h3 em {
+  display:block; margin-top:7px; font-style:normal; font-weight:400;
+  font-size:9px; letter-spacing:.24em; text-transform:uppercase;
+  color:rgba(255,255,255,.34);
+}
+.s8-open {
+  flex:none; font-size:11px; letter-spacing:.06em; text-decoration:none;
+  color:rgba(255,255,255,.60); padding-bottom:2px;
+  border-bottom:1px solid rgba(255,255,255,.28);
+  transition:color .3s, border-color .3s;
+}
+.s8-open:hover { color:#fff; border-color:#fff }
+
+.s8-foot {
+  margin-top:clamp(52px,8vh,96px); padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.10);
+  font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Courier New',monospace;
+  font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(255,255,255,.30);
+}
+
+/* ---------------- 站内播放弹层 ---------------- */
+.s8-modal {
+  position:fixed; inset:0; z-index:60; display:none;
+  align-items:center; justify-content:center;
+  background:rgba(0,0,0,.94); padding:clamp(20px,5vw,64px);
+}
+.s8-modal.on { display:flex }
+.s8-modal-in { width:min(1180px,100%) }
+.s8-modal-bar { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:14px }
+.s8-modal-title { font-size:14px; letter-spacing:.04em; color:rgba(255,255,255,.86) }
+.s8-modal-close {
+  font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+  color:rgba(255,255,255,.6); padding:6px 0 6px 14px;
+  transition:color .3s;
+}
+.s8-modal-close:hover { color:#fff }
+.s8-modal-stage {
+  position:relative; width:100%; aspect-ratio:16/9; background:#000;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16);
+}
+.s8-modal-stage iframe { display:block; width:100%; height:100%; border:0 }
+.s8-modal-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  margin-top:14px; font-size:11px; color:rgba(255,255,255,.42);
+}
+.s8-modal-bili {
+  color:rgba(255,255,255,.72); text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.3); flex:none;
+}
+.s8-modal-bili:hover { color:#fff; border-color:#fff }
+
+/* 入场 */
+.s8-board [data-rev] { opacity:0; transform:translateY(26px); transition:opacity 1.05s var(--ease), transform 1.05s var(--ease) }
+.s8-board [data-rev].in { opacity:1; transform:none }
+.s8-grid .s8-card:nth-child(2)[data-rev] { transition-delay:.07s }
+.s8-grid .s8-card:nth-child(3)[data-rev] { transition-delay:.13s }
+.s8-grid .s8-card:nth-child(4)[data-rev] { transition-delay:.19s }
+@media (prefers-reduced-motion: reduce) { .s8-board [data-rev] { opacity:1; transform:none; transition:none } }
+
+/* ---------------- 窄屏 ---------------- */
+@media (max-width:900px), (max-aspect-ratio:1/1) {
+  body[data-series="8"] .s8-board { padding:88px var(--pad-x) 132px }
+  .s8-lead { margin-bottom:42px }
+  .s8-title { font-size:clamp(50px,14vw,100px) }
+  .s8-grid { grid-template-columns:1fr; gap:clamp(38px,7vh,64px) }
+  .s8-cap h3 { font-size:19px }
+  .s8-foot { margin-top:48px }
+  .s8-modal { padding:16px }
+  .s8-modal-foot { flex-direction:column; align-items:flex-start; gap:8px }
+}
+@media (max-width:420px) {
+  body[data-series="8"] .brand b,
+  body[data-series="8"] .brand span { display:none }
+  body[data-series="8"] .topnav { gap:4px }
+  body[data-series="8"] .topnav a,
+  body[data-series="8"] .topnav span { font-size:9px; letter-spacing:-.02em }
+}
+/* ===== MOTION 8.0 动态影像 CSS 结束 ===== */
+
 /* ================================================================
    ABOUT / 个人介绍
    ================================================================ */
@@ -1436,6 +1642,96 @@ body.lb-lock { overflow:hidden }
   .topnav a, .topnav span { font-size:9px; letter-spacing:-.02em }
   .about-tags span { font-size:8px; padding:6px 9px }
 }
+
+/* ================================================================
+   MOBILE MODEL VIEWER — 手机看模型页：控件收拢、触摸目标放大、文案按设备适配
+   放在所有样式之后以便覆盖；桌面（>900px 且非竖屏）完全不受影响
+   ================================================================ */
+@media (max-width:900px), (max-aspect-ratio:1/1) {
+
+  /* 1. 显示模式：从画布左上角三行 10px 小字 → 画布顶部居中的大号胶囊分段控件。
+        放顶部是为了不遮挡模型主体（长裙 / 全身服装的下摆会伸到画布底部）；
+        模式切换是低频操作，高频的款式切换仍留在拇指区底栏 */
+  body[data-page="style"] .frame-top {
+    top:12px; bottom:auto;
+    justify-content:center; padding:0 12px;
+  }
+  body[data-page="style"] .modes {
+    gap:3px; padding:4px;
+    background:rgba(8,8,8,.80);
+    border:1px solid rgba(255,255,255,.20);
+    border-radius:999px;
+    box-shadow:0 8px 26px rgba(0,0,0,.55);
+  }
+  body[data-page="style"] .mode {
+    min-height:42px; padding:0 15px; gap:7px;
+    font-size:12px; letter-spacing:.04em;
+    border-radius:999px; color:rgba(255,255,255,.60);
+    transition:background .25s var(--ease), color .25s var(--ease);
+  }
+  body[data-page="style"] .mode.cjk { font-size:12px; letter-spacing:.04em }
+  body[data-page="style"] .mode i { width:6px; height:6px }
+  body[data-page="style"] .mode.active { background:#fff; color:#000 }
+  body[data-page="style"] .mode.active i { background:#000; border-color:#000 }
+
+  /* 2. 操作提示：改成手机真正能用的手势；「在线嵌入」在手机上无意义，去掉 */
+  body[data-page="style"] .frame-bottom { padding:12px 14px }
+  body[data-page="style"] .frame-bottom .hint { position:relative; color:transparent }
+  body[data-page="style"] .frame-bottom .hint::after {
+    content:'单指拖动旋转 · 双指缩放';
+    position:absolute; left:0; top:0; white-space:nowrap;
+    font-size:10px; letter-spacing:.08em; color:rgba(255,255,255,.46);
+  }
+  body[data-series="3"][data-page="style"] .frame-bottom .hint::after {
+    content:'单指旋转 · 向下浏览影像';
+  }
+  /* JS 会给 #embedOpen 写内联 display，这里必须 !important 才能压住 */
+  #embedOpen { display:none !important }
+  body[data-page="style"] .frame-bottom .text-link {
+    display:inline-flex; align-items:center;
+    min-height:40px; padding:0 2px; font-size:11px;
+  }
+
+  /* 3. 底部款式栏：小字横排 → 明确的底栏，触摸目标 ≥44px、当前项高亮、可横滑 */
+  .rail {
+    left:0; right:0; width:auto; bottom:0; top:auto; transform:none;
+    gap:6px;
+    padding:8px var(--pad-x) calc(8px + env(safe-area-inset-bottom, 0px));
+    background:rgba(0,0,0,.88);
+    border-top:1px solid rgba(255,255,255,.12);
+    overflow-x:auto; overflow-y:hidden;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    justify-content:flex-start;
+  }
+  .rail::-webkit-scrollbar { display:none }
+  .rail-item {
+    flex:none; width:auto; min-height:44px; align-items:center;
+    padding:6px 13px; gap:8px;
+    border:1px solid transparent; border-radius:999px;
+    opacity:.58;
+  }
+  .rail-item i { width:6px; height:6px; margin-top:0 }
+  .rail-item em { font-size:9px; letter-spacing:.1em }
+  .rail-item b { font-size:12px; white-space:nowrap }
+  .rail-item.active {
+    opacity:1; background:rgba(255,255,255,.10);
+    border-color:rgba(255,255,255,.55);
+  }
+  .rail-item.active i { transform:none }
+  .rail-more { display:none }
+
+  /* 4. 画布底部略抬高，给手势提示与底栏留出呼吸空间 */
+  body[data-page="style"] .frame { bottom:clamp(88px,12vh,104px) }
+}
+
+/* 极窄屏：胶囊再收紧，避免三档模式换行 */
+@media (max-width:420px) {
+  body[data-page="style"] .modes { gap:2px }
+  body[data-page="style"] .mode { padding:0 11px; font-size:11px }
+  .rail-item { padding:6px 10px }
+  .rail-item b { font-size:11px }
+}
 </style>
 <body data-page="home">
 
@@ -1454,6 +1750,7 @@ body.lb-lock { overflow:hidden }
     <a href="#/series/5" data-nav="series-5">系列 05<em>场景速写</em></a>
     <a href="#/series/6" data-nav="series-6">系列 06<em>Atelier 6.0</em></a>
     <a href="#/series/7" data-nav="series-7">系列 07<em>XGen 毛发</em></a>
+    <a href="#/series/8" data-nav="series-8">系列 08<em>动态影像</em></a>
   </nav>
 </header>
 
@@ -1728,6 +2025,72 @@ body.lb-lock { overflow:hidden }
 
 </div>
 <!-- ===== GROOM 7.0 毛发对照 HTML 结束 ===== -->
+
+<!-- ===== MOTION 8.0 动态影像 HTML 开始 ===== -->
+<div class="s8-board" id="s8Board">
+  <div class="s8-lead" data-rev>
+    <span class="s8-kicker">SERIES 08 · MOTION PICTURE</span>
+    <h2 class="s8-title">MOTION<span>8.0</span></h2>
+    <p class="s8-sub">动态虚拟走秀影像 · 四段存档</p>
+  </div>
+
+  <div class="s8-grid">
+    <figure class="s8-card" data-rev>
+      <button class="s8-frame" type="button" data-bv="BV1wBbpzoEfA" data-title="衔尾蛇环 · 虚拟走秀留档" aria-label="播放《衔尾蛇环》虚拟走秀留档">
+        <img src="assets/img/m01.webp" alt="《衔尾蛇环》虚拟走秀影像封面" loading="lazy" decoding="async">
+        <span class="s8-no">01 / 04</span>
+        <span class="s8-play" aria-hidden="true"><i></i></span>
+        <span class="s8-dur">02:41</span>
+      </button>
+      <figcaption class="s8-cap">
+        <h3>衔尾蛇环<em>Ouroboros · 2025</em></h3>
+        <a class="s8-open" href="https://www.bilibili.com/video/BV1wBbpzoEfA/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+      </figcaption>
+    </figure>
+
+    <figure class="s8-card" data-rev>
+      <button class="s8-frame" type="button" data-bv="BV1XpTTe2Eso" data-title="裂变 · 虚拟走秀存档" aria-label="播放《裂变》虚拟走秀存档">
+        <img src="assets/img/m02.webp" alt="《裂变》虚拟走秀影像封面" loading="lazy" decoding="async">
+        <span class="s8-no">02 / 04</span>
+        <span class="s8-play" aria-hidden="true"><i></i></span>
+        <span class="s8-dur">01:20</span>
+      </button>
+      <figcaption class="s8-cap">
+        <h3>裂变<em>Fission · 2023</em></h3>
+        <a class="s8-open" href="https://www.bilibili.com/video/BV1XpTTe2Eso/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+      </figcaption>
+    </figure>
+
+    <figure class="s8-card" data-rev>
+      <button class="s8-frame" type="button" data-bv="BV1uMKhePExV" data-title="浮光 · 虚拟走秀视频" aria-label="播放《浮光》虚拟走秀视频">
+        <img src="assets/img/m03.webp" alt="《浮光》虚拟走秀影像封面" loading="lazy" decoding="async">
+        <span class="s8-no">03 / 04</span>
+        <span class="s8-play" aria-hidden="true"><i></i></span>
+        <span class="s8-dur">00:59</span>
+      </button>
+      <figcaption class="s8-cap">
+        <h3>浮光<em>Shimmer · 2023</em></h3>
+        <a class="s8-open" href="https://www.bilibili.com/video/BV1uMKhePExV/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+      </figcaption>
+    </figure>
+
+    <figure class="s8-card" data-rev>
+      <button class="s8-frame" type="button" data-bv="BV19gKhetEHD" data-title="垂光 · 毕设虚拟走秀" aria-label="播放《垂光》毕设虚拟走秀">
+        <img src="assets/img/m04.webp" alt="《垂光》毕设虚拟走秀影像封面" loading="lazy" decoding="async">
+        <span class="s8-no">04 / 04</span>
+        <span class="s8-play" aria-hidden="true"><i></i></span>
+        <span class="s8-dur">02:27</span>
+      </button>
+      <figcaption class="s8-cap">
+        <h3>垂光<em>Graduation Film</em></h3>
+        <a class="s8-open" href="https://www.bilibili.com/video/BV19gKhetEHD/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+      </figcaption>
+    </figure>
+  </div>
+
+  <p class="s8-foot" data-rev>影像托管于 BILIBILI · 点击封面在站内播放 · 手机端跳转 B 站</p>
+</div>
+<!-- ===== MOTION 8.0 动态影像 HTML 结束 ===== -->
 </section>
 
 <!-- ============ ABOUT / 个人介绍 ============ -->
@@ -2203,6 +2566,16 @@ const SERIES = {
     meta: '毛发 01–04 · Maya XGen · 引导线 × 渲染',
     tele: 'MAYA <b>XGEN</b> · 04 LOOKS · GUIDES × RENDER · SCAN 60HZ',
     overview: 'groom',
+    styles: [],
+    more: false
+  },
+  '8': {
+    num: '08', en: 'Motion', ver: '8.0',
+    kicker: 'Series 08 — Motion Picture', cn: '动态虚拟走秀影像 · 2026',
+    note: '四段虚拟走秀影像。',
+    meta: '影像 01–04 · Bilibili 存档',
+    tele: 'MOTION <b>8.0</b> · 04 FILMS · SOURCE <b>BILIBILI</b> · SCAN 60HZ',
+    overview: 'motion',
     styles: [],
     more: false
   }
@@ -3826,6 +4199,7 @@ function initSeriesBg(kind) {
   else if (kind === 'pairs') { /* 系列 05：纯图对照，不建 3D 背景 */ }
   else if (kind === 'scatter') { /* 系列 06：纯图散点，不建 3D 背景 */ }
   else if (kind === 'groom') { /* 系列 07：纯图对照，不建 3D 背景 */ }
+  else if (kind === 'motion') { /* 系列 08：纯视频卡，不建 3D 背景 */ }
   else if (kind === 'serpent') initSeriesBgImage(3);
   else if (kind === 'fab') initSeriesBgImage(4);
   else initSeriesBgImage(2);
@@ -4559,6 +4933,20 @@ function buildRail(sid) {
   }
 }
 
+/* 窄屏底部款式栏：把当前项滑到可视区中间（无溢出时不动，桌面零影响）。
+   与顶部导航 navToCurrent 同理：字体加载会改变项宽，fonts.ready 后再对位一次 */
+function railToActive() {
+  if (!railEl || !window.matchMedia('(max-width:900px), (max-aspect-ratio:1/1)').matches) return;
+  if (railEl.scrollWidth <= railEl.clientWidth + 2) return;
+  const act = railEl.querySelector('.rail-item.active');
+  if (!act) return;
+  const c = act.getBoundingClientRect(), r = railEl.getBoundingClientRect();
+  railEl.scrollTo({
+    left: Math.max(0, railEl.scrollLeft + c.left - r.left - (railEl.clientWidth - c.width) / 2),
+    behavior: 'smooth'
+  });
+}
+
 function markRail() {
   let key = '';
   if (route.page === 'style') key = `#/series/${route.series}/style/${route.style.n}`;
@@ -4566,6 +4954,8 @@ function markRail() {
   Array.from(railEl.querySelectorAll('.rail-item')).forEach((it) => {
     it.classList.toggle('active', it.dataset.go === key);
   });
+  requestAnimationFrame(railToActive);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(railToActive);
 }
 
 let currentRailSeries = null;
@@ -5002,6 +5392,101 @@ window.__drape = {
   window.addEventListener('hashchange', function () { if (scroller) scroller.scrollTop = 0; });
 })();
 /* ===== GROOM 7.0 毛发对照 JS 结束 ===== */
+</script>
+
+<!-- ===== MOTION 8.0 站内播放弹层 HTML 开始 ===== -->
+<div class="s8-modal" id="s8Modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="影像播放">
+  <div class="s8-modal-in">
+    <div class="s8-modal-bar">
+      <span class="s8-modal-title"></span>
+      <button class="s8-modal-close" type="button" aria-label="关闭播放器">关闭 ✕</button>
+    </div>
+    <div class="s8-modal-stage"></div>
+    <div class="s8-modal-foot">
+      <span>影像托管于 Bilibili · 若播放器无法加载，请点右侧打开原站</span>
+      <a class="s8-modal-bili" href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+    </div>
+  </div>
+</div>
+<!-- ===== MOTION 8.0 站内播放弹层 HTML 结束 ===== -->
+
+<script id="s8BoardJs">
+/* ===== MOTION 8.0 动态影像 JS 开始 ===== */
+(function () {
+  var board = document.getElementById('s8Board');
+  var scroller = document.getElementById('page-series');
+  var modal = document.getElementById('s8Modal');
+  if (!board || !modal) return;
+
+  /* 滚到哪读到哪，与 s5/s6/s7 一致 */
+  var revs = board.querySelectorAll('[data-rev]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { root: scroller, rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    Array.prototype.forEach.call(revs, function (el) { io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(revs, function (el) { el.classList.add('in'); });
+  }
+
+  /* 播放器只在点击时创建：首屏不加载任何 B 站资源，关闭即销毁 */
+  var stage = modal.querySelector('.s8-modal-stage');
+  var titleEl = modal.querySelector('.s8-modal-title');
+  var biliEl = modal.querySelector('.s8-modal-bili');
+  var closeBtn = modal.querySelector('.s8-modal-close');
+  var small = function () {
+    return window.matchMedia('(max-width:900px), (max-aspect-ratio:1/1)').matches;
+  };
+
+  function close () {
+    modal.classList.remove('on');
+    modal.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = '';               /* 卸载 iframe = 停止播放与后续请求 */
+    if (scroller) scroller.style.overflow = '';
+  }
+
+  function open (btn) {
+    var bv = btn.getAttribute('data-bv');
+    if (!bv) return;
+    var url = 'https://www.bilibili.com/video/' + bv + '/';
+    /* 手机 / 竖屏：B 站 iframe 会强制拉起 App，直接跳原站更稳 */
+    if (small()) { window.open(url, '_blank', 'noopener'); return; }
+    titleEl.textContent = btn.getAttribute('data-title') || '';
+    biliEl.href = url;
+    var f = document.createElement('iframe');
+    f.setAttribute('title', (btn.getAttribute('data-title') || '视频') + ' — Bilibili 播放器');
+    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    f.setAttribute('allowfullscreen', 'allowfullscreen');
+    f.setAttribute('frameborder', '0');
+    f.setAttribute('scrolling', 'no');
+    f.src = 'https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(bv) +
+            '&page=1&autoplay=1&danmaku=0&high_quality=1';
+    stage.innerHTML = '';
+    stage.appendChild(f);
+    modal.classList.add('on');
+    modal.setAttribute('aria-hidden', 'false');
+    if (scroller) scroller.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
+  }
+
+  Array.prototype.forEach.call(board.querySelectorAll('.s8-frame'), function (btn) {
+    btn.addEventListener('click', function () { open(btn); });
+  });
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal || (e.target.closest && e.target.closest('.s8-modal-close'))) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  /* 换页：关播放器并回到长页顶部 */
+  window.addEventListener('hashchange', function () {
+    close();
+    if (scroller) scroller.scrollTop = 0;
+  });
+})();
+/* ===== MOTION 8.0 动态影像 JS 结束 ===== */
 </script>
 </body>
 </html>
